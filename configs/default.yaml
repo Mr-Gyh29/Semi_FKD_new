@@ -1,0 +1,97 @@
+experiment:
+  name: default
+  description: null
+  seeds: [2026, 2027, 2028]
+  repetitions: 3
+
+data:
+  dataset: CIFAR10
+  root: data
+  num_clients: 20
+  num_classes: 10
+  partition: mixed_label_domain_quantity
+  alpha_label: 0.5
+  alpha_quantity: 0.7
+  clients_per_class: 8
+  clients_per_class_per_domain: [4, 4]
+  classes_per_client_range: [3, 6]
+  num_domain_groups: 2
+  clients_per_domain_group: [10, 10]
+  min_train_samples_per_client: 500
+  min_test_samples_per_client: 100
+  debug_subset: false
+
+models:
+  architectures: [small_cnn, tiny_cnn]
+  assignment: balanced
+  num_architectures: 2
+
+training:
+  rounds: 200
+  local_epochs: 1
+  batch_size: 32
+  optimizer: sgd
+  learning_rate: 0.01
+  momentum: 0.9
+  weight_decay: 0
+  scheduler: constant
+  warmup_rounds: 3
+
+distillation:
+  supervised_loss: squared_error
+  kd_loss: logits_mse
+  weight: 0.5
+  logits_representation: raw
+  quantization_bits: 32
+
+teacher_selection:
+  method: proposed
+  tie_breaking: lowest_client_id
+
+wireless:
+  csi_mode: instantaneous
+  channel_model: normalized_rayleigh
+  total_bandwidth_hz: 10000000.0
+  latency_threshold_s: 0.1
+  normalized_transmit_power: 0.2
+  normalized_noise_variance: 0.1
+  average_channel_gain_range: [0.1, 1.0]
+  block_fading: rayleigh
+  downlink_latency_s: 0.0
+
+computation:
+  cpu_frequency_hz_range: [500000000.0, 2000000000.0]
+  cycles_per_sample_by_arch:
+    small_cnn: 10000.0
+    tiny_cnn: 20000.0
+    lenet_small: 10000.0
+    lenet_wide: 20000.0
+  compute_factor_range: [0.8, 1.2]
+
+resource_allocation:
+  method: proposed_instantaneous
+  bnb:
+    relative_gap: 0.000001
+    max_nodes: 100000
+    timeout_s: 300
+  sca:
+    max_iterations: 50
+    tolerance: 0.00001
+    beta_floor: 0.00000001
+    initialization: equal
+    solver: CLARABEL
+
+evaluation:
+  final_round_window: 10
+  worst_client_fraction: 0.2
+  confidence_level: 0.95
+
+logging:
+  output_root: results/raw
+  save_checkpoints: true
+  checkpoint_interval: 20
+  save_client_metrics: true
+  tensorboard: false
+
+runtime:
+  device: cpu
