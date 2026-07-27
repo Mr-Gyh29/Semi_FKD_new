@@ -107,7 +107,16 @@ def apply_cli_overrides(config: Mapping[str, Any], args: Any) -> dict[str, Any]:
 
     resolved = copy.deepcopy(dict(config))
     if getattr(args, "seed", None) is not None:
-        _set_dotted(resolved, "experiment.seeds", [int(args.seed)])
+        seed = int(args.seed)
+        _set_dotted(resolved, "experiment.seeds", [seed])
+        for field in (
+            "seed_data",
+            "seed_model",
+            "seed_channel",
+            "seed_teacher",
+            "seed_bandwidth",
+        ):
+            _set_dotted(resolved, f"randomness.{field}", seed)
     if getattr(args, "device", None) is not None:
         _set_dotted(resolved, "runtime.device", args.device)
     if getattr(args, "output_dir", None):
@@ -143,6 +152,43 @@ def compute_config_hash(config: Mapping[str, Any]) -> str:
     canonical = canonicalize_config(config)
     payload = json.dumps(canonical, sort_keys=True, separators=(",", ":"), default=str)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
+
+
+def compute_warmup_config_hash(config: Mapping[str, Any]) -> str:
+    """Hash exactly the state that can affect the pre-KD warm-up snapshot."""
+
+    training = copy.deepcopy(dict(config["training"]))
+    training.pop("rounds", None)
+    distillation = config["distillation"]
+    payload = {
+        "runtime_seed": list(config["experiment"]["seeds"]),
+        "randomness": {
+            "seed_data": config["randomness"]["seed_data"],
+            "seed_model": config["randomness"]["seed_model"],
+        },
+        "data": copy.deepcopy(dict(config["data"])),
+        "models": copy.deepcopy(dict(config["models"])),
+        "training": training,
+        "supervised_objective": {
+            "loss": distillation["supervised_loss"],
+            "target": distillation["supervised_target"],
+            "reduction": distillation["squared_loss_reduction"],
+        },
+    }
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:12]
+
+
+def compute_semantic_config_hash(config: Mapping[str, Any]) -> str:
+    """Hash only fields that can affect raw training and evaluation records."""
+
+    canonical = canonicalize_config(config)
+    experiment = canonical.get("experiment", {})
+    canonical["experiment"] = {
+        "seeds": experiment.get("seeds", []),
+    }
+    payload = json.dumps(canonical, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
 def load_resolved_config(config_path: str | Path, args: Any) -> dict[str, Any]:

@@ -1,0 +1,41 @@
+base_config: ../default.yaml
+figure:
+  id: fig08_model_heterogeneity
+  panels:
+    - id: main
+      metric: avg_local_acc
+      aggregation: final
+      xlabel: Number of Model Architectures
+      ylabel: Final Average Local Accuracy (%)
+      percent: true
+fixed:
+  wireless.csi_mode: instantaneous
+  resource_allocation.method: proposed_instantaneous
+methods:
+  - id: independent_local
+    label: IL
+    overrides: {teacher_selection.method: independent_local}
+  - id: random_teacher
+    label: Random Teacher
+    overrides: {teacher_selection.method: random_teacher}
+  - id: average_logits
+    label: Average Logits FKD
+    overrides: {teacher_selection.method: average_logits}
+  - id: shared_teacher_per_class
+    label: Shared Class-wise Teacher
+    overrides: {teacher_selection.method: shared_teacher_per_class}
+  - id: proposed_teacher
+    label: Proposed
+    overrides: {teacher_selection.method: proposed}
+sweep:
+  parameter: models.num_architectures
+  cases:
+    - id: one_small_cnn
+      value: 1
+      overrides: {models.architectures: [small_cnn]}
+    - id: one_tiny_cnn
+      value: 1
+      overrides: {models.architectures: [tiny_cnn]}
+    - id: two_mixed_cnns
+      value: 2
+      overrides: {models.architectures: [small_cnn, tiny_cnn]}

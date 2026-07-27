@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import importlib.util
+import json
 from pathlib import Path
 
 import yaml
@@ -54,6 +56,8 @@ def test_dry_run_prints_summary(tmp_path):
         "validation_status",
     ]:
         assert expected in stdout
+    assert '"output_directory":' in stdout
+    assert "/dry_run/" in stdout
 
 
 def test_dry_run_no_training_side_effects(tmp_path):
@@ -91,3 +95,44 @@ def test_cli_set_override_visible_in_resolved_config(tmp_path):
     with resolved_paths[0].open("r", encoding="utf-8") as handle:
         resolved = yaml.safe_load(handle)
     assert resolved["training"]["rounds"] == 3
+
+
+def test_cli_seed_updates_all_reproducibility_streams(tmp_path):
+    result = _run_dry(tmp_path, "--seed", "2027")
+    assert result.returncode == 0, result.stderr
+    resolved_path = next(tmp_path.rglob("config_resolved.yaml"))
+    with resolved_path.open("r", encoding="utf-8") as handle:
+        resolved = yaml.safe_load(handle)
+    assert resolved["experiment"]["seeds"] == [2027]
+    assert set(resolved["randomness"].values()) == {2027}
+
+
+def test_expected_runtime_failure_is_persisted(monkeypatch, tmp_path):
+    script_path = Path("scripts/run_experiment.py").resolve()
+    spec = importlib.util.spec_from_file_location("run_experiment_test", script_path)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    def fail_solver(*args, **kwargs):
+        raise RuntimeError("All SCA convex subproblem solvers failed: test context")
+
+    monkeypatch.setattr(module, "run_synchronous_experiment", fail_solver)
+    return_code = module.main(
+        [
+            "--config",
+            "configs/default.yaml",
+            "--device",
+            "cpu",
+            "--output-dir",
+            str(tmp_path),
+        ]
+    )
+    assert return_code == 1
+    metadata_path = next(tmp_path.rglob("run_metadata.json"))
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    assert metadata["status"] == "failed"
+    assert metadata["error_type"] == "RuntimeError"
+    assert "All SCA" in metadata["error_message"]
+    assert metadata["started_at_utc"] <= metadata["finished_at_utc"]
+    assert (metadata_path.parent / "stderr.log").exists()

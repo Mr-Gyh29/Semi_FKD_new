@@ -1,2 +1,8 @@
 PyYAML>=6.0
 pytest>=7.0
+numpy>=1.20,<2.0
+torch>=1.9
+torchvision>=0.10
+cvxpy>=1.5
+scipy>=1.5
+matplotlib>=3.3

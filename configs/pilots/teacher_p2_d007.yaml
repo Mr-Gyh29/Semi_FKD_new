@@ -1,0 +1,24 @@
+base_config: teacher_p2_d007_base.yaml
+figure:
+  id: pilot_teacher_p2_d007
+  panels:
+    - {id: a, metric: avg_local_acc, aggregation: curve, xlabel: Training Rounds, ylabel: Average Local Accuracy (%), percent: true}
+    - {id: b, metric: avg_local_supervised_loss, aggregation: curve, xlabel: Training Rounds, ylabel: Average Local Supervised Loss}
+fixed:
+  runtime.device: cuda
+  training.rounds: 20
+  training.local_epochs: 1
+  training.local_steps: 5
+  distillation.weight: 0.2
+  logging.checkpoint_interval: 1
+  wireless.csi_mode: instantaneous
+  resource_allocation.method: proposed_instantaneous
+  teacher_selection.oracle_assignment_path: results/teacher_diagnostics/p2/horizon_matched_selection/d007_oracle/merged/horizon_matched_selection.json
+  teacher_selection.oracle_lambda: 0.2
+seeds: [2030]
+methods:
+  - {id: independent_local, label: IL, overrides: {teacher_selection.method: independent_local}}
+  - {id: random_teacher, label: Random Teacher, overrides: {teacher_selection.method: random_teacher}}
+  - {id: average_logits, label: Average Logits FKD, overrides: {teacher_selection.method: average_logits}}
+  - {id: shared_teacher_per_class, label: Shared Class-wise Teacher, overrides: {teacher_selection.method: shared_teacher_per_class}}
+  - {id: proposed_teacher, label: Proposed Oracle IDs, overrides: {teacher_selection.method: fixed_oracle}}

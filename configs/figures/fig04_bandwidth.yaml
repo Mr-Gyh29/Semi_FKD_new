@@ -1,0 +1,37 @@
+base_config: ../default.yaml
+figure:
+  id: fig04_bandwidth
+  panels:
+    - id: main
+      metric: avg_local_acc
+      aggregation: final
+      xlabel: Total Bandwidth B (MHz)
+      ylabel: Final Average Local Accuracy (%)
+      percent: true
+      x_scale_factor: 0.000001
+fixed: {teacher_selection.method: proposed}
+methods:
+  - id: proposed_instantaneous
+    label: Proposed I-CSI
+    overrides: {wireless.csi_mode: instantaneous, resource_allocation.method: proposed_instantaneous}
+  - id: instantaneous_channel_greedy
+    label: I-CSI Channel-Greedy
+    overrides: {wireless.csi_mode: instantaneous, resource_allocation.method: instantaneous_channel_greedy}
+  - id: instantaneous_random_bandwidth
+    label: I-CSI Random
+    overrides: {wireless.csi_mode: instantaneous, resource_allocation.method: instantaneous_random_bandwidth}
+  - id: instantaneous_equal_bandwidth
+    label: I-CSI Equal
+    overrides: {wireless.csi_mode: instantaneous, resource_allocation.method: instantaneous_equal_bandwidth}
+  - id: proposed_statistical
+    label: Proposed S-CSI
+    overrides: {wireless.csi_mode: statistical, resource_allocation.method: proposed_statistical}
+  - id: statistical_random_bandwidth
+    label: S-CSI Random
+    overrides: {wireless.csi_mode: statistical, resource_allocation.method: statistical_random_bandwidth}
+  - id: statistical_equal_bandwidth
+    label: S-CSI Equal
+    overrides: {wireless.csi_mode: statistical, resource_allocation.method: statistical_equal_bandwidth}
+sweep:
+  parameter: wireless.total_bandwidth_hz
+  values: [1000000.0, 2000000.0, 3000000.0, 4000000.0, 5000000.0, 10000000.0]

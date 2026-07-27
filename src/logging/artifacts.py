@@ -34,10 +34,15 @@ def prepare_run_dir(
     """Create the run artifact directory using deterministic M0 layout."""
 
     output_root = Path(config["logging"]["output_root"])
-    experiment_name = str(config["experiment"]["name"])
-    method = str(config["resource_allocation"]["method"])
+    experiment = config["experiment"]
+    experiment_name = str(experiment["name"])
+    method = str(experiment.get("method_id", config["resource_allocation"]["method"]))
+    sweep_case = experiment.get("sweep_case")
     prefix = "dry_run" if dry_run else "run"
-    run_dir = output_root / prefix / experiment_name / method / _seed_label(config) / config_hash
+    run_dir = output_root / prefix / experiment_name / method
+    if sweep_case is not None:
+        run_dir = run_dir / str(sweep_case)
+    run_dir = run_dir / _seed_label(config) / config_hash
 
     if run_dir.exists():
         if overwrite:

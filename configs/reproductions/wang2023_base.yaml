@@ -1,0 +1,54 @@
+reproduction:
+  paper: wang2023_jstsp
+  datasets: [mnist, fashion_mnist]
+  partitions: [iid, non_iid]
+  methods: [il, fd, pls, msfkd, pls_msfkd]
+  seeds: [2026, 2027, 2028]
+
+paper_setting:
+  num_clients: 50
+  num_classes: 10
+  training_epochs: 20
+  local_epochs_per_round: TBD_after_calibration
+  warmup_local_epochs: 0
+  learning_rate: 0.001
+  distillation_weight: 1.0
+  smoothness: 5.0
+  strong_convexity: 1.0
+  sigma_supervised: 0.01
+  sigma_kd: 0.01
+  optimizer: TBD_after_calibration
+  output_space: probabilities
+  teacher_mode: leave_one_out
+  pls_min_selected_per_class: 0
+  momentum: 0.0
+  weight_decay: 0.0
+  update_rule: TBD_after_calibration
+  architectures: [wang_cnn_large, wang_cnn_medium, wang_cnn_small]
+  architecture_assignment: balanced
+
+iid_partition:
+  samples_per_client: 200
+  train_samples_per_client: 100
+  disjoint_across_clients: true
+
+non_iid_partition:
+  min_classes: 1
+  max_classes: 10
+  min_samples_per_class: 10
+  max_samples_per_class: 100
+  disjoint_across_clients: true
+
+evaluation:
+  primary: mean_local_validation_accuracy
+  diagnostics: [mean_official_test_accuracy, supervised_probability_mse]
+
+ambiguity_sensitivity:
+  optimizers: [sgd, adam]
+  output_spaces: [probabilities, raw_logits]
+  teacher_modes: [leave_one_out, common]
+  pls_min_selected_per_class: [0, 2]
+  local_epochs_per_round: [1, 5]
+  warmup_local_epochs: [0, 10, 15, 20]
+  update_rules: [full_batch, minibatch_32, minibatch_64]
+  cross_client_sampling: [disjoint, independent_overlap]

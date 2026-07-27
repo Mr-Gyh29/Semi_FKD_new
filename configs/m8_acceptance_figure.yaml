@@ -1,0 +1,37 @@
+base_config: smoke.yaml
+figure:
+  id: m8_acceptance
+  panels:
+    - id: a
+      title: (a) Accuracy
+      metric: avg_local_acc
+      aggregation: curve
+      xlabel: Training Rounds
+      ylabel: Average Local Accuracy (%)
+      percent: true
+    - id: b
+      title: (b) Supervised Loss
+      metric: avg_local_supervised_loss
+      aggregation: curve
+      xlabel: Training Rounds
+      ylabel: Average Local Supervised Loss
+seeds: [2026, 2027, 2028]
+fixed:
+  data.debug_train_samples: 800
+  data.debug_test_samples: 200
+  data.min_train_samples_per_client: 50
+  data.min_test_samples_per_client: 10
+  training.rounds: 2
+  logging.checkpoint_interval: 1
+  teacher_selection.method: proposed
+methods:
+  - id: proposed_instantaneous
+    label: Proposed I-CSI
+    overrides:
+      wireless.csi_mode: instantaneous
+      resource_allocation.method: proposed_instantaneous
+  - id: instantaneous_channel_greedy
+    label: I-CSI Channel-Greedy
+    overrides:
+      wireless.csi_mode: instantaneous
+      resource_allocation.method: instantaneous_channel_greedy

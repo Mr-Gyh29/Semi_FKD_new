@@ -4,6 +4,13 @@ experiment:
   seeds: [2026, 2027, 2028]
   repetitions: 3
 
+randomness:
+  seed_data: 2026
+  seed_model: 2026
+  seed_channel: 2026
+  seed_teacher: 2026
+  seed_bandwidth: 2026
+
 data:
   dataset: CIFAR10
   root: data
@@ -12,6 +19,9 @@ data:
   partition: mixed_label_domain_quantity
   alpha_label: 0.5
   alpha_quantity: 0.7
+  min_active_class_fraction: 0.0
+  max_dominant_class_fraction: 1.0
+  max_label_projection_strength: 1.0
   clients_per_class: 8
   clients_per_class_per_domain: [4, 4]
   classes_per_client_range: [3, 6]
@@ -20,6 +30,13 @@ data:
   min_train_samples_per_client: 500
   min_test_samples_per_client: 100
   debug_subset: false
+  debug_train_samples: 5000
+  debug_test_samples: 1000
+  domain_transforms:
+    - name: clean
+    - name: low_contrast_gaussian_noise
+      contrast: 0.65
+      noise_std: 0.08
 
 models:
   architectures: [small_cnn, tiny_cnn]
@@ -39,20 +56,25 @@ training:
 
 distillation:
   supervised_loss: squared_error
+  supervised_target: one_hot
+  squared_loss_reduction: sample_mean_squared_norm
   kd_loss: logits_mse
   weight: 0.5
   logits_representation: raw
   quantization_bits: 32
+  protocol_overhead_bits: 0
 
 teacher_selection:
   method: proposed
   tie_breaking: lowest_client_id
+  prediction_source: cached_logits
+  pls_improvement_tolerance: 1.0e-12
 
 wireless:
   csi_mode: instantaneous
   channel_model: normalized_rayleigh
-  total_bandwidth_hz: 10000000.0
-  latency_threshold_s: 0.1
+  total_bandwidth_hz: 2000000.0
+  latency_threshold_s: 0.06
   normalized_transmit_power: 0.2
   normalized_noise_variance: 0.1
   average_channel_gain_range: [0.1, 1.0]
@@ -70,6 +92,8 @@ computation:
 
 resource_allocation:
   method: proposed_instantaneous
+  random_bandwidth:
+    dirichlet_concentration: 1.0
   bnb:
     relative_gap: 0.000001
     max_nodes: 100000

@@ -1,0 +1,45 @@
+base_config: ../default.yaml
+figure:
+  id: pilot_resource_k20
+  panels:
+    - id: a
+      title: (a) Accuracy
+      metric: avg_local_acc
+      aggregation: curve
+      xlabel: Training Rounds
+      ylabel: Average Local Accuracy (%)
+      percent: true
+    - id: b
+      title: (b) Successful Devices
+      metric: num_successful
+      aggregation: curve
+      xlabel: Training Rounds
+      ylabel: Number of Successful Devices
+      integer_x: true
+seeds: [2026]
+fixed:
+  runtime.device: cuda
+  training.rounds: 5
+  logging.checkpoint_interval: 1
+  teacher_selection.method: proposed
+methods:
+  - id: proposed_instantaneous
+    label: Proposed I-CSI
+    overrides:
+      wireless.csi_mode: instantaneous
+      resource_allocation.method: proposed_instantaneous
+  - id: instantaneous_channel_greedy
+    label: I-CSI Channel-Greedy
+    overrides:
+      wireless.csi_mode: instantaneous
+      resource_allocation.method: instantaneous_channel_greedy
+  - id: instantaneous_equal_bandwidth
+    label: I-CSI Equal
+    overrides:
+      wireless.csi_mode: instantaneous
+      resource_allocation.method: instantaneous_equal_bandwidth
+  - id: instantaneous_random_bandwidth
+    label: I-CSI Random
+    overrides:
+      wireless.csi_mode: instantaneous
+      resource_allocation.method: instantaneous_random_bandwidth

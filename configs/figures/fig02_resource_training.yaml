@@ -1,0 +1,41 @@
+base_config: ../default.yaml
+figure:
+  id: fig02_resource_training
+  panels:
+    - id: a
+      title: (a) Average Local Accuracy
+      metric: avg_local_acc
+      aggregation: curve
+      xlabel: Training Rounds
+      ylabel: Average Local Accuracy (%)
+      percent: true
+    - id: b
+      title: (b) Average Local Supervised Loss
+      metric: avg_local_supervised_loss
+      aggregation: curve
+      xlabel: Training Rounds
+      ylabel: Average Local Supervised Loss
+fixed:
+  teacher_selection.method: proposed
+methods:
+  - id: proposed_instantaneous
+    label: Proposed I-CSI
+    overrides: {wireless.csi_mode: instantaneous, resource_allocation.method: proposed_instantaneous}
+  - id: instantaneous_channel_greedy
+    label: I-CSI Channel-Greedy
+    overrides: {wireless.csi_mode: instantaneous, resource_allocation.method: instantaneous_channel_greedy}
+  - id: instantaneous_random_bandwidth
+    label: I-CSI Random
+    overrides: {wireless.csi_mode: instantaneous, resource_allocation.method: instantaneous_random_bandwidth}
+  - id: instantaneous_equal_bandwidth
+    label: I-CSI Equal
+    overrides: {wireless.csi_mode: instantaneous, resource_allocation.method: instantaneous_equal_bandwidth}
+  - id: proposed_statistical
+    label: Proposed S-CSI
+    overrides: {wireless.csi_mode: statistical, resource_allocation.method: proposed_statistical}
+  - id: statistical_random_bandwidth
+    label: S-CSI Random
+    overrides: {wireless.csi_mode: statistical, resource_allocation.method: statistical_random_bandwidth}
+  - id: statistical_equal_bandwidth
+    label: S-CSI Equal
+    overrides: {wireless.csi_mode: statistical, resource_allocation.method: statistical_equal_bandwidth}

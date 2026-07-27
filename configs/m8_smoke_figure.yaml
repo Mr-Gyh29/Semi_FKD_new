@@ -1,0 +1,19 @@
+base_config: smoke.yaml
+figure:
+  id: m8_smoke
+  panels:
+    - id: main
+      metric: avg_local_acc
+      aggregation: curve
+      xlabel: Training Rounds
+      ylabel: Average Local Accuracy (%)
+      percent: true
+seeds: [2026]
+fixed:
+  teacher_selection.method: proposed
+  wireless.csi_mode: instantaneous
+  resource_allocation.method: proposed_instantaneous
+methods:
+  - id: proposed_teacher
+    label: Proposed
+    overrides: {}

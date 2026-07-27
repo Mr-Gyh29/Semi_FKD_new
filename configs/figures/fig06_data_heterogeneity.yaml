@@ -1,0 +1,33 @@
+base_config: ../default.yaml
+figure:
+  id: fig06_data_heterogeneity
+  panels:
+    - id: main
+      metric: avg_local_acc
+      aggregation: final
+      xlabel: Label Dirichlet Parameter alpha_label
+      ylabel: Final Average Local Accuracy (%)
+      percent: true
+      xscale: log
+fixed:
+  wireless.csi_mode: instantaneous
+  resource_allocation.method: proposed_instantaneous
+methods:
+  - id: independent_local
+    label: IL
+    overrides: {teacher_selection.method: independent_local}
+  - id: random_teacher
+    label: Random Teacher
+    overrides: {teacher_selection.method: random_teacher}
+  - id: average_logits
+    label: Average Logits FKD
+    overrides: {teacher_selection.method: average_logits}
+  - id: shared_teacher_per_class
+    label: Shared Class-wise Teacher
+    overrides: {teacher_selection.method: shared_teacher_per_class}
+  - id: proposed_teacher
+    label: Proposed
+    overrides: {teacher_selection.method: proposed}
+sweep:
+  parameter: data.alpha_label
+  values: [0.1, 0.3, 0.5, 1.0]

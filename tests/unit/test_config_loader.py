@@ -8,6 +8,8 @@ from src.config.loader import (
     ConfigError,
     apply_set_overrides,
     compute_config_hash,
+    compute_semantic_config_hash,
+    compute_warmup_config_hash,
     deep_merge,
     load_resolved_config,
     load_yaml,
@@ -77,3 +79,35 @@ def test_compute_config_hash_ignores_output_dir():
     config_a = load_resolved_config("configs/default.yaml", args_a)
     config_b = load_resolved_config("configs/default.yaml", args_b)
     assert compute_config_hash(config_a) == compute_config_hash(config_b)
+
+
+def test_semantic_hash_ignores_figure_metadata_but_not_training_values():
+    config = load_yaml("configs/default.yaml")
+    first = compute_semantic_config_hash(config)
+    config["experiment"].update(
+        {
+            "name": "another_figure",
+            "figure_id": "fig99",
+            "method_id": "display_only",
+            "method_label": "Display Only",
+            "sweep_parameter": "metadata",
+            "sweep_value": "metadata",
+            "sweep_case": "metadata",
+        }
+    )
+    assert compute_semantic_config_hash(config) == first
+    config["wireless"]["total_bandwidth_hz"] *= 2
+    assert compute_semantic_config_hash(config) != first
+
+
+def test_warmup_hash_ignores_teacher_resource_and_training_rounds():
+    config = load_yaml("configs/default.yaml")
+    first = compute_warmup_config_hash(config)
+    config["teacher_selection"]["method"] = "random_teacher"
+    config["resource_allocation"]["method"] = "instantaneous_equal_bandwidth"
+    config["wireless"]["total_bandwidth_hz"] *= 2
+    config["training"]["rounds"] = 5
+    assert compute_warmup_config_hash(config) == first
+
+    config["training"]["warmup_rounds"] = 1
+    assert compute_warmup_config_hash(config) != first

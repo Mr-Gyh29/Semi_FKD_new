@@ -1,0 +1,29 @@
+base_config: ../default.yaml
+figure:
+  id: fig07_worst_clients
+  panels:
+    - id: main
+      metric: worst20_avg_local_acc
+      aggregation: curve
+      xlabel: Training Rounds
+      ylabel: Worst-20% Average Local Accuracy (%)
+      percent: true
+fixed:
+  wireless.csi_mode: instantaneous
+  resource_allocation.method: proposed_instantaneous
+methods:
+  - id: independent_local
+    label: IL
+    overrides: {teacher_selection.method: independent_local}
+  - id: random_teacher
+    label: Random Teacher
+    overrides: {teacher_selection.method: random_teacher}
+  - id: average_logits
+    label: Average Logits FKD
+    overrides: {teacher_selection.method: average_logits}
+  - id: shared_teacher_per_class
+    label: Shared Class-wise Teacher
+    overrides: {teacher_selection.method: shared_teacher_per_class}
+  - id: proposed_teacher
+    label: Proposed
+    overrides: {teacher_selection.method: proposed}

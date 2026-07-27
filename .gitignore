@@ -1,10 +1,11 @@
 .DS_Store
+.venv/
 __pycache__/
 *.py[cod]
 *.so
 
-data/
-datasets/
+/data/
+/datasets/
 results/
 logs/
 checkpoint/

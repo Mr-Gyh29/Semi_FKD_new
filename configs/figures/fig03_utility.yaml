@@ -1,0 +1,52 @@
+base_config: ../default.yaml
+figure:
+  id: fig03_utility
+  panels:
+    - id: a
+      title: (a) Teacher Selection
+      metric: xi_proxy_sum
+      aggregation: curve
+      method_ids: [random_teacher, average_logits, shared_teacher_per_class, proposed_teacher]
+      xlabel: Training Rounds
+      ylabel: Sum Convergence-Guided Utility
+    - id: b
+      title: (b) Resource Allocation
+      metric_by_csi: {instantaneous: utility_ins, statistical: utility_sta}
+      aggregation: curve
+      method_ids: [proposed_instantaneous, instantaneous_channel_greedy, instantaneous_random_bandwidth, instantaneous_equal_bandwidth, proposed_statistical, statistical_random_bandwidth, statistical_equal_bandwidth]
+      xlabel: Training Rounds
+      ylabel: Effective Convergence-Guided Utility
+methods:
+  - id: random_teacher
+    label: Random Teacher
+    overrides: {teacher_selection.method: random_teacher, wireless.csi_mode: instantaneous, resource_allocation.method: proposed_instantaneous}
+  - id: average_logits
+    label: Average Logits FKD
+    overrides: {teacher_selection.method: average_logits, wireless.csi_mode: instantaneous, resource_allocation.method: proposed_instantaneous}
+  - id: shared_teacher_per_class
+    label: Shared Class-wise Teacher
+    overrides: {teacher_selection.method: shared_teacher_per_class, wireless.csi_mode: instantaneous, resource_allocation.method: proposed_instantaneous}
+  - id: proposed_teacher
+    label: Proposed Teacher
+    overrides: {teacher_selection.method: proposed, wireless.csi_mode: instantaneous, resource_allocation.method: proposed_instantaneous}
+  - id: proposed_instantaneous
+    label: Proposed I-CSI
+    overrides: {teacher_selection.method: proposed, wireless.csi_mode: instantaneous, resource_allocation.method: proposed_instantaneous}
+  - id: instantaneous_channel_greedy
+    label: I-CSI Channel-Greedy
+    overrides: {teacher_selection.method: proposed, wireless.csi_mode: instantaneous, resource_allocation.method: instantaneous_channel_greedy}
+  - id: instantaneous_random_bandwidth
+    label: I-CSI Random
+    overrides: {teacher_selection.method: proposed, wireless.csi_mode: instantaneous, resource_allocation.method: instantaneous_random_bandwidth}
+  - id: instantaneous_equal_bandwidth
+    label: I-CSI Equal
+    overrides: {teacher_selection.method: proposed, wireless.csi_mode: instantaneous, resource_allocation.method: instantaneous_equal_bandwidth}
+  - id: proposed_statistical
+    label: Proposed S-CSI
+    overrides: {teacher_selection.method: proposed, wireless.csi_mode: statistical, resource_allocation.method: proposed_statistical}
+  - id: statistical_random_bandwidth
+    label: S-CSI Random
+    overrides: {teacher_selection.method: proposed, wireless.csi_mode: statistical, resource_allocation.method: statistical_random_bandwidth}
+  - id: statistical_equal_bandwidth
+    label: S-CSI Equal
+    overrides: {teacher_selection.method: proposed, wireless.csi_mode: statistical, resource_allocation.method: statistical_equal_bandwidth}

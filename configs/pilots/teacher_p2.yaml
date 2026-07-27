@@ -1,0 +1,26 @@
+base_config: ../default.yaml
+figure:
+  id: pilot_teacher_p2
+  panels:
+    - {id: a, metric: avg_local_acc, aggregation: curve, xlabel: Training Rounds, ylabel: Average Local Accuracy (%), percent: true}
+    - {id: b, metric: avg_local_supervised_loss, aggregation: curve, xlabel: Training Rounds, ylabel: Average Local Supervised Loss}
+fixed:
+  runtime.device: cuda
+  training.rounds: 20
+  logging.checkpoint_interval: 1
+  wireless.csi_mode: instantaneous
+  resource_allocation.method: proposed_instantaneous
+  data.alpha_label: 1.0
+  data.clients_per_class: 10
+  data.clients_per_class_per_domain: [5, 5]
+  data.classes_per_client_range: [4, 6]
+  data.min_active_class_fraction: 0.05
+  data.max_dominant_class_fraction: 0.65
+  data.max_label_projection_strength: 0.75
+seeds: [2030]
+methods:
+  - {id: independent_local, label: IL, overrides: {teacher_selection.method: independent_local}}
+  - {id: random_teacher, label: Random Teacher, overrides: {teacher_selection.method: random_teacher}}
+  - {id: average_logits, label: Average Logits FKD, overrides: {teacher_selection.method: average_logits}}
+  - {id: shared_teacher_per_class, label: Shared Class-wise Teacher, overrides: {teacher_selection.method: shared_teacher_per_class}}
+  - {id: proposed_teacher, label: Proposed, overrides: {teacher_selection.method: proposed}}
